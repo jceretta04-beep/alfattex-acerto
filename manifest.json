@@ -1,0 +1,17 @@
+{
+  "name": "Alfattex Lingerie - Acerto",
+  "short_name": "Alfattex",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#D32F2F",
+  "theme_color": "#D32F2F",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23D32F2F'/%3E%3Ctext x='256' y='245' dominant-baseline='middle' text-anchor='middle' font-family='Impact, Arial Black, sans-serif' font-weight='900' font-size='84' letter-spacing='2' fill='%23FFFFFF'%3EALFATTEX%3C/text%3E%3Ctext x='256' y='315' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='700' font-size='32' letter-spacing='14' fill='%23FFFFFF'%3ELINGERIE%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
