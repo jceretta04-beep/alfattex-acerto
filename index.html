@@ -426,42 +426,38 @@
 
       const filtrados = estado.produtos.filter(p => {
         if (busca && !p.nome.toLowerCase().includes(busca)) return false;
-        if (filtroAtual === 'com' && !p.comissao) return false;
-        if (filtroAtual === 'sem' && p.comissao) return false;
-        if (filtroAtual === 'vendidos' && p.qtdVendida <= 0) return false;
+        if (filtroAtual === 'com') return p.comissao;
+        if (filtroAtual === 'sem') return !p.comissao;
+        if (filtroAtual === 'vendidos') return p.qtdVendida > 0;
         return true;
       });
 
-      if (filtrados.length === 0) {
-        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Nenhum produto encontrado neste filtro.</div>`;
+      if (!filtrados.length) {
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Nenhum produto encontrado neste filtro.</div>`;
         return;
       }
 
       filtrados.forEach(p => {
-        const card = document.createElement('div');
         const ativo = p.qtdVendida > 0;
-        card.className = `bg-white rounded-2xl border p-3 flex items-center justify-between gap-2 transition ${ativo ? 'border-red-300 bg-red-50/25 shadow-sm' : 'border-slate-200'}`;
-
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl border p-3 shadow-sm flex items-center justify-between gap-3 transition ${ativo ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200'}`;
         card.innerHTML = `
-          <div class="min-w-0 flex-1" onclick="abrirModalProduto('${p.id}')">
+          <div onclick="abrirModalProduto('${p.id}')" class="min-w-0 flex-1 cursor-pointer">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-xs font-extrabold text-slate-900 leading-snug">${p.nome}</span>
-              ${p.comissao
-                ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">Comissão</span>'
-                : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Sem comissão</span>'
-              }
+              <span class="text-xs font-extrabold text-slate-900 uppercase">${p.nome}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${p.comissao ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                ${p.comissao ? 'Comissão' : 'Sem Comissão'}
+              </span>
             </div>
-            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
-              <span>Unit: <strong class="text-slate-700">${formatarMoeda(p.preco)}</strong></span>
-              <span>•</span>
-              <span>Na sacola: <strong>${p.qtdEntregue}</strong></span>
-              ${ativo ? `<span class="text-[#D32F2F] font-bold">• Vendido: ${formatarMoeda(p.qtdVendida * p.preco)}</span>` : ''}
-            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Unit: <strong>${formatarMoeda(p.preco)}</strong> • Entregue: <strong>${p.qtdEntregue}</strong>
+              ${ativo ? ` • Vendido: <strong class="text-emerald-700">${formatarMoeda(p.qtdVendida * p.preco)}</strong>` : ''}
+            </p>
           </div>
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="alterarVenda('${p.id}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-90 font-black text-base text-slate-700 flex items-center justify-center">−</button>
-            <div class="w-8 text-center">
+            <div class="w-10 text-center">
               <span class="text-sm font-black ${ativo ? 'text-[#D32F2F]' : 'text-slate-400'}">${p.qtdVendida}</span>
               <span class="block text-[9px] text-slate-400 -mt-1">de ${p.qtdEntregue}</span>
             </div>
@@ -545,16 +541,37 @@
           </div>
 
           <details class="text-xs">
-            <summary class="cursor-pointer font-semibold text-[#D32F2F] select-none">Ver peças vendidas (${vendidos.length})</summary>
-            <div class="mt-2 pt-2 border-t border-slate-100 divide-y divide-slate-100">${itensHtml}</div>
+            <summary class="cursor-pointer font-semibold text-slate-600">Ver itens vendidos (${vendidos.length})</summary>
+            <div class="mt-1.5 divide-y divide-slate-100 border-t border-slate-100 pt-1">${itensHtml}</div>
           </details>
 
-          <button onclick="copiarHistoricoWhatsApp('${h.id}')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
-            Copiar Resumo deste Acerto
-          </button>
+          <div class="flex gap-2 pt-1">
+            <button onclick="copiarHistoricoWhatsApp('${h.id}')" class="flex-1 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+              Copiar Resumo
+            </button>
+            <button onclick="restaurarCampanha('${h.id}')" class="flex-1 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#D32F2F] font-bold text-xs">
+              Reabrir na Campanha Atual
+            </button>
+          </div>
         `;
         box.appendChild(card);
       });
+    }
+
+    function restaurarCampanha(id) {
+      const item = historico.find(h => h.id === id);
+      if (!item) return;
+      if (!confirm('Deseja carregar este acerto de volta para a Campanha Atual?')) return;
+      estado = {
+        cliente: item.cliente,
+        dataEntrega: item.dataEntrega || '',
+        dataRetorno: item.dataRetorno || '',
+        produtos: JSON.parse(JSON.stringify(item.produtos))
+      };
+      salvarDados();
+      atualizarInterface();
+      mudarAba('vendas');
+      mostrarToast('Campanha carregada!');
     }
 
     function adicionarFotos(event) {
@@ -564,61 +581,60 @@
         const reader = new FileReader();
         reader.onload = e => {
           fotosSelecionadas.push(e.target.result);
-          atualizarGridFotos();
+          renderizarPreviewFotos();
         };
         reader.readAsDataURL(file);
       });
       event.target.value = '';
     }
 
-    function atualizarGridFotos() {
-      const area = document.getElementById('area-preview-fotos');
-      const grid = document.getElementById('grid-fotos');
-      const label = document.getElementById('qtd-fotos-label');
-
-      area.classList.toggle('hidden', fotosSelecionadas.length === 0);
-      label.textContent = `${fotosSelecionadas.length} foto(s) selecionada(s)`;
-      grid.innerHTML = '';
-
-      fotosSelecionadas.forEach((src, i) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'relative aspect-[3/4] rounded-xl overflow-hidden border border-slate-200 bg-slate-100';
-        wrap.innerHTML = `
-          <img src="${src}" class="w-full h-full object-cover" />
-          <button onclick="removerFoto(${i})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs font-bold">✕</button>
-        `;
-        grid.appendChild(wrap);
-      });
-    }
-
-    function removerFoto(idx) {
-      fotosSelecionadas.splice(idx, 1);
-      atualizarGridFotos();
-    }
-
     function limparFotos() {
       fotosSelecionadas = [];
       dadosExtraidosIA = null;
-      document.getElementById('resultado-ia-box').classList.add('hidden');
-      atualizarGridFotos();
+      const area = document.getElementById('area-preview-fotos');
+      const grid = document.getElementById('grid-fotos');
+      const res = document.getElementById('resultado-ia-box');
+      if (area) area.classList.add('hidden');
+      if (grid) grid.innerHTML = '';
+      if (res) res.classList.add('hidden');
+    }
+
+    function renderizarPreviewFotos() {
+      const area = document.getElementById('area-preview-fotos');
+      const grid = document.getElementById('grid-fotos');
+      document.getElementById('qtd-fotos-label').textContent = `${fotosSelecionadas.length} foto(s) selecionada(s)`;
+      area.classList.remove('hidden');
+      grid.innerHTML = '';
+      fotosSelecionadas.forEach((src, idx) => {
+        const div = document.createElement('div');
+        div.className = 'relative aspect-[3/4] rounded-xl overflow-hidden border border-slate-200 bg-slate-100';
+        div.innerHTML = `<img src="${src}" class="w-full h-full object-cover" /><span class="absolute top-1 left-1 bg-black/70 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">#${idx + 1}</span>`;
+        grid.appendChild(div);
+      });
     }
 
     async function processarFotosComIA() {
-      if (!fotosSelecionadas.length) return;
-      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'COLE_SUA_CHAVE_AQUI') {
-        alert('A chave da API do Gemini ainda não foi configurada no código (variável GEMINI_API_KEY). Você ainda pode cadastrar os itens manualmente tocando em "+ Item".');
+      if (!fotosSelecionadas.length) {
+        alert('Selecione ou tire pelo menos uma foto da notinha.');
         return;
       }
 
-      const status = document.getElementById('status-leitura');
+      const apiKey = String(GEMINI_API_KEY || '').trim();
+      if (!apiKey || apiKey === 'COLE_SUA_CHAVE_AQUI') {
+        alert('Configure a chave da API na linha 33 do index.html.');
+        return;
+      }
+
       const btn = document.getElementById('btn-processar-fotos');
-      status.classList.remove('hidden');
+      const status = document.getElementById('status-leitura');
       btn.disabled = true;
       btn.classList.add('opacity-50');
+      status.classList.remove('hidden');
+      document.getElementById('resultado-ia-box').classList.add('hidden');
 
       try {
         const parts = [{
-          text: `Analise estas fotos de uma notinha de consignação de lingerie da Alfattex.
+          text: `Analise esta(s) foto(s) de uma notinha de consignação da Alfattex Lingerie.
 As fotos podem ser partes sequenciais da mesma nota. Junte todos os itens SEM DUPLICAR linhas que apareçam repetidas na emenda entre duas fotos.
 Observe as seções impressas: "Produtos com Comissão" (comissao: true) e "Produtos Sem Comissão" (comissao: false).
 Retorne EXCLUSIVAMENTE um JSON válido neste formato exato, sem markdown ou texto extra:
@@ -638,9 +654,19 @@ Retorne EXCLUSIVAMENTE um JSON válido neste formato exato, sem markdown ou text
           parts.push({ inlineData: { mimeType, data: base64 } });
         });
 
-        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+        const isServiceAccountKey = apiKey.startsWith('AQ.');
+        const url = isServiceAccountKey
+          ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
+          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        const headers = { 'Content-Type': 'application/json' };
+        if (isServiceAccountKey) {
+          headers['x-goog-api-key'] = apiKey;
+        }
+
+        const resp = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers,
           body: JSON.stringify({
             contents: [{ parts }],
             generationConfig: { responseMimeType: 'application/json' }
