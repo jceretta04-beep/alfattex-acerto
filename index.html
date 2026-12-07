@@ -28,9 +28,9 @@
 </head>
 <body class="pb-36 select-none">
 
-  <!-- COLE SUA CHAVE DO GOOGLE AI STUDIO ENTRE AS ASPAS ABAIXO -->
+  <!-- ENDEREÇO DO WORKER NO CLOUDFLARE -->
   <script>
-    const GEMINI_API_KEY = "AQ.Ab8RN6JSf1KfDUFuV0qrbuQCitAqByZeGcpnwIvqvgEicmn4Ew";
+    const WORKER_OCR_URL = "https://lucky-darkness-0bac.jceretta04.workers.dev";
   </script>
 
   <!-- CABEÇALHO FIXO COM IDENTIDADE ALFATTEX -->
@@ -675,9 +675,9 @@
         return;
       }
 
-      const apiKey = String(GEMINI_API_KEY || '').trim();
-      if (!apiKey || apiKey === 'COLE_SUA_CHAVE_AQUI') {
-        alert('Configure a chave da API na linha 33 do index.html.');
+      const workerUrl = String(WORKER_OCR_URL || '').trim();
+      if (!workerUrl || workerUrl.includes('SEU-WORKER')) {
+        alert('Configure a URL do Worker no index.html.');
         return;
       }
 
@@ -689,51 +689,16 @@
       document.getElementById('resultado-ia-box').classList.add('hidden');
 
       try {
-        const parts = [{
-          text: `Analise esta(s) foto(s) de uma notinha de consignação da Alfattex Lingerie.
-As fotos podem ser partes sequenciais da mesma nota. Junte todos os itens SEM DUPLICAR linhas que apareçam repetidas na emenda entre duas fotos.
-Observe as seções impressas: "Produtos com Comissão" (comissao: true) e "Produtos Sem Comissão" (comissao: false).
-Retorne EXCLUSIVAMENTE um JSON válido neste formato exato, sem markdown ou texto extra:
-{
-  "cliente": "nome do cliente se visível ou vazio",
-  "dataEntrega": "DD/MM/AAAA ou vazio",
-  "dataRetorno": "DD/MM/AAAA ou vazio",
-  "produtos": [
-    { "nome": "NOME DO PRODUTO", "qtdEntregue": 5, "preco": 55.60, "comissao": true }
-  ]
-}`
-        }];
-
-        fotosSelecionadas.forEach(dataUrl => {
-          const [meta, base64] = dataUrl.split(',');
-          const mimeType = meta.match(/:(.*?);/)[1] || 'image/jpeg';
-          parts.push({ inlineData: { mimeType, data: base64 } });
-        });
-
-        const isServiceAccountKey = apiKey.startsWith('AQ.');
-        const url = isServiceAccountKey
-          ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
-          : `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-        const headers = { 'Content-Type': 'application/json' };
-        if (isServiceAccountKey) {
-          headers['x-goog-api-key'] = apiKey;
-        }
-
-        const resp = await fetch(url, {
+        const resp = await fetch(workerUrl, {
           method: 'POST',
-          headers,
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fotos: fotosSelecionadas })
         });
 
         const json = await resp.json();
-        if (!resp.ok) throw new Error(json.error?.message || 'Erro ao ler imagens');
+        if (!resp.ok) throw new Error(json.error || 'Erro ao ler imagens');
 
-        const texto = json.candidates[0].content.parts[0].text;
-        dadosExtraidosIA = JSON.parse(texto);
+        dadosExtraidosIA = json;
 
         const listaBox = document.getElementById('res-ia-lista');
         listaBox.innerHTML = '';
