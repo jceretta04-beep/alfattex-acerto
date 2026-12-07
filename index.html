@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#D32F2F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Alfattex Lingerie - Acerto</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="logo.png" type="image/png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .alfattex-red { background-color: #D32F2F; }
+  </style>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</head>
+<body class="pb-36 select-none">
+
+  <!-- COLE SUA CHAVE GRATUITA DO GOOGLE AI STUDIO ENTRE AS ASPAS ABAIXO -->
+  <script>
+    const GEMINI_API_KEY = "AQ.Ab8RN6Lwuo5tjEV6j6mqUDJWhPTnG29RBcCag9wyIziOrsTrnQ";
+  </script>
+
+  <!-- CABEÇALHO FIXO COM IDENTIDADE ALFATTEX -->
+  <header class="sticky top-0 z-30 alfattex-red text-white shadow-lg">
+    <div class="max-w-xl mx-auto px-4 pt-3 pb-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="logo.png" alt="Alfattex Lingerie" class="h-10 w-auto object-contain rounded" onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');" />
+          <div id="logo-fallback" class="hidden leading-none">
+            <span class="block text-xl font-black tracking-wide text-white" style="font-family: Impact, 'Arial Black', sans-serif;">ALFATTEX</span>
+            <span class="block text-[9px] font-bold tracking-[0.38em] text-white/95 mt-0.5">LINGERIE</span>
+          </div>
+          <div class="border-l border-white/25 pl-2.5">
+            <span class="block text-[10px] uppercase tracking-wider text-white/80 font-semibold">Consignação</span>
+            <h1 class="text-xs font-bold text-white leading-tight">Acerto de Vendas</h1>
+          </div>
+        </div>
+
+        <button onclick="iniciarNovaCampanha()" class="flex items-center gap-1.5 bg-white hover:bg-slate-100 active:scale-95 text-[#D32F2F] font-black text-xs px-3.5 py-2 rounded-xl shadow transition shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
+          NOVO
+        </button>
+      </div>
+
+      <!-- ABAS -->
+      <nav class="grid grid-cols-3 gap-1.5 mt-3 bg-black/20 p-1 rounded-xl text-xs font-semibold">
+        <button id="tab-vendas" onclick="mudarAba('vendas')" class="py-2 rounded-lg bg-white text-[#D32F2F] font-bold shadow transition">
+          Campanha Atual
+        </button>
+        <button id="tab-fotos" onclick="mudarAba('fotos')" class="py-2 rounded-lg text-white/90 hover:text-white transition flex items-center justify-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          Foto da Nota
+        </button>
+        <button id="tab-historico" onclick="mudarAba('historico')" class="py-2 rounded-lg text-white/90 hover:text-white transition flex items-center justify-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Últimos 3 (<span id="contador-historico">0</span>)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-xl mx-auto px-4 pt-4">
+
+    <!-- ABA 1: CAMPANHA ATUAL -->
+    <section id="sec-vendas">
+      <!-- TELA INICIAL VAZIA -->
+      <div id="tela-vazia" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden mt-2">
+        <div class="alfattex-red px-6 py-5 text-center">
+          <img src="logo.png" alt="Alfattex Lingerie" class="h-14 mx-auto object-contain" onerror="this.style.display='none'; document.getElementById('banner-fallback').classList.remove('hidden');" />
+          <div id="banner-fallback" class="hidden text-white">
+            <span class="block text-3xl font-black tracking-wider" style="font-family: Impact, 'Arial Black', sans-serif;">ALFATTEX</span>
+            <span class="block text-xs font-bold tracking-[0.45em] mt-1">LINGERIE</span>
+          </div>
+        </div>
+
+        <div class="p-6 text-center">
+          <h2 class="text-xl font-extrabold text-slate-900 mb-2">Pronta para sua nova campanha!</h2>
+          <p class="text-sm text-slate-500 leading-relaxed mb-5">
+            Tire uma ou mais fotos da notinha impressa que você recebeu. O aplicativo lê todos os produtos e preços automaticamente e calcula quanto você vai pagar no acerto.
+          </p>
+
+          <div class="bg-slate-50 rounded-2xl p-4 text-left border border-slate-200/80 mb-5 space-y-2.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Como funciona sua comissão:</p>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold shrink-0">40%</span>
+              <span>Se vender <strong>50% ou mais</strong> do valor total da nota, ganha <strong>40% de comissão</strong> nos itens comissionados.</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700">
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold shrink-0">30%</span>
+              <span>Se vender <strong>menos de 50%</strong> do valor total, ganha <strong>30% de comissão</strong> nos itens comissionados.</span>
+            </div>
+            <div class="flex items-start gap-2.5 text-xs text-slate-700">
+              <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold shrink-0">0%</span>
+              <span>Produtos marcados como <strong>Sem Comissão</strong> são repassados pelo valor integral da nota.</span>
+            </div>
+          </div>
+
+          <button onclick="iniciarNovaCampanha()" class="w-full py-3.5 px-5 rounded-2xl alfattex-red hover:bg-[#B71C1C] active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            NOVO — Tirar Foto da Notinha
+          </button>
+
+          <button onclick="abrirModalProduto()" class="w-full mt-2.5 py-2.5 px-4 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 transition">
+            Ou cadastrar produtos manualmente
+          </button>
+        </div>
+      </div>
+
+      <!-- CAMPANHA ATIVA -->
+      <div id="conteudo-campanha" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="min-w-0">
+              <p id="info-cliente" class="text-xs font-bold text-slate-800 truncate">Campanha em Andamento</p>
+              <p id="info-datas" class="text-[11px] text-slate-500">Sem data informada</p>
+            </div>
+            <button onclick="editarCabecalho()" class="text-[11px] font-semibold text-[#D32F2F] bg-red-50 hover:bg-red-100 px-2.5 py-1 rounded-lg shrink-0">
+              Editar nota
+            </button>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-600">Meta para 40% (metade da nota):</span>
+              <span id="badge-comissao" class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800">
+                Comissão atual: 30%
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div id="barra-progresso" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
+              <span id="texto-vendido-meta">Vendido: R$ 0,00</span>
+              <span id="texto-alvo-meta">Meta 50%: R$ 0,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex gap-2">
+            <div class="relative flex-1">
+              <input id="campo-busca" type="text" oninput="renderizarLista()" placeholder="Buscar produto na nota..." class="w-full pl-9 pr-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-[#D32F2F]" />
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 absolute left-3 top-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </div>
+            <button onclick="abrirModalProduto()" title="Adicionar item manualmente" class="px-3 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shrink-0">
+              + Item
+            </button>
+          </div>
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs font-semibold">
+            <button onclick="setFiltro('todos')" id="flt-todos" class="px-3 py-1.5 rounded-full bg-slate-900 text-white shrink-0">Todos</button>
+            <button onclick="setFiltro('com')" id="flt-com" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">Com Comissão</button>
+            <button onclick="setFiltro('sem')" id="flt-sem" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">Sem Comissão</button>
+            <button onclick="setFiltro('vendidos')" id="flt-vendidos" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">Vendidos</button>
+          </div>
+        </div>
+
+        <div id="lista-produtos" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ABA 2: LER FOTOS -->
+    <section id="sec-fotos" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <h2 class="text-base font-extrabold text-slate-900 mb-1">Ler Notinha por Foto</h2>
+        <p class="text-xs text-slate-500 leading-relaxed mb-4">
+          Se a notinha for comprida, tire <strong>2 ou 3 fotos em partes</strong> (de cima até embaixo). O sistema junta tudo automaticamente sem repetir produtos.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-red-300 bg-red-50/60 hover:bg-red-50 text-[#D32F2F] text-center transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span class="text-xs font-bold">Tirar Foto Agora</span>
+            <input type="file" accept="image/*" capture="environment" onchange="adicionarFotos(event)" class="hidden" />
+          </label>
+
+          <label class="cursor-pointer flex flex-col items-center justify-center gap-1.5 p-4 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 text-center transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span class="text-xs font-bold">Escolher da Galeria</span>
+            <input type="file" accept="image/*" multiple onchange="adicionarFotos(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div id="area-preview-fotos" class="hidden mt-4">
+          <div class="flex items-center justify-between mb-2">
+            <span id="qtd-fotos-label" class="text-xs font-bold text-slate-700">0 foto(s) selecionada(s)</span>
+            <button onclick="limparFotos()" class="text-xs font-semibold text-[#D32F2F]">Limpar fotos</button>
+          </div>
+          <div id="grid-fotos" class="grid grid-cols-3 gap-2 mb-3"></div>
+
+          <button id="btn-processar-fotos" onclick="processarFotosComIA()" class="w-full py-3.5 px-4 rounded-xl alfattex-red hover:bg-[#B71C1C] text-white font-bold text-sm shadow flex items-center justify-center gap-2 transition">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+            Ler Produtos das Fotos
+          </button>
+        </div>
+
+        <div id="status-leitura" class="hidden mt-4 p-3.5 rounded-xl bg-slate-900 text-white text-xs text-center">
+          <div class="inline-block w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mb-1.5"></div>
+          <p class="font-semibold">Lendo produtos, quantidades e preços da notinha...</p>
+          <p class="text-slate-400 text-[11px] mt-0.5">Isso leva apenas alguns segundos.</p>
+        </div>
+      </div>
+
+      <div id="resultado-ia-box" class="hidden bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-bold uppercase text-emerald-700">Leitura concluída</span>
+            <h3 id="res-ia-titulo" class="text-sm font-extrabold text-slate-900">0 produtos encontrados</h3>
+          </div>
+          <button onclick="confirmarImportacaoIA()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">
+            Usar esta Nota
+          </button>
+        </div>
+        <div id="res-ia-lista" class="max-h-72 overflow-y-auto divide-y divide-slate-100 border border-slate-100 rounded-xl p-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ABA 3: ÚLTIMOS 3 ACERTOS -->
+    <section id="sec-historico" class="hidden space-y-3">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <h2 class="text-base font-extrabold text-slate-900">Últimos 3 Acertos Encerrados</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+          Sempre que você inicia uma <strong>NOVA</strong> campanha, o fechamento anterior fica guardado aqui automaticamente (até 3 campanhas).
+        </p>
+      </div>
+      <div id="lista-historico" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- RODAPÉ FIXO -->
+  <footer id="barra-resumo" class="hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 shadow-[0_-6px_20px_rgba(15,23,42,0.08)]">
+    <div class="max-w-xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold text-slate-500">
+            Total vendido: <strong id="resumo-bruto" class="text-slate-800">R$ 0,00</strong> • Comissão: <strong id="resumo-comissao" class="text-emerald-700">R$ 0,00</strong>
+          </p>
+          <div class="flex items-baseline gap-1.5 mt-0.5">
+            <span class="text-xs font-bold uppercase text-slate-500">A Pagar:</span>
+            <span id="resumo-pagar" class="text-2xl font-black text-[#D32F2F]">R$ 0,00</span>
+          </div>
+        </div>
+        <button onclick="copiarResumoWhatsApp()" class="px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-xs shadow flex items-center gap-1.5 shrink-0 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copiar Resumo
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL PRODUTO MANUAL -->
+  <div id="modal-produto" class="hidden fixed inset-0 z-50 bg-slate-950/60 flex items-end sm:items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-prod-titulo" class="text-base font-extrabold text-slate-900">Adicionar Produto</h3>
+        <button onclick="fecharModalProduto()" class="text-slate-400 hover:text-slate-700 text-sm font-bold px-2 py-1">✕</button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Nome do Produto</label>
+        <input id="inp-prod-nome" type="text" placeholder="Ex: TANGA PEROLA" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm uppercase" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Qtd. Entregue</label>
+          <input id="inp-prod-qtd" type="number" min="1" value="1" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Preço Unitário (R$)</label>
+          <input id="inp-prod-preco" type="text" inputmode="decimal" placeholder="25,90" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">Tipo na Nota</label>
+        <select id="inp-prod-comissao" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white">
+          <option value="true">Com Comissão (30% ou 40%)</option>
+          <option value="false">Sem Comissão (Repasse integral)</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button id="btn-excluir-prod" onclick="excluirProdutoAtual()" class="hidden px-4 py-3 rounded-xl bg-red-100 text-[#D32F2F] font-bold text-xs">Excluir</button>
+        <button onclick="salvarProdutoModal()" class="flex-1 py-3 rounded-xl alfattex-red text-white font-bold text-sm">Salvar Produto</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const STORAGE_ATUAL = 'alfattex_campanha_atual_v1';
+    const STORAGE_HIST = 'alfattex_historico_3_v1';
+
+    let estado = { cliente: '', dataEntrega: '', dataRetorno: '', produtos: [] };
+    let historico = [];
+    let filtroAtual = 'todos';
+    let fotosSelecionadas = [];
+    let dadosExtraidosIA = null;
+    let idEditando = null;
+
+    function formatarMoeda(valor) {
+      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function mostrarToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function carregarDados() {
+      try {
+        const salvo = localStorage.getItem(STORAGE_ATUAL);
+        if (salvo) estado = JSON.parse(salvo);
+        const histSalvo = localStorage.getItem(STORAGE_HIST);
+        if (histSalvo) historico = JSON.parse(histSalvo);
+      } catch (e) {}
+      atualizarInterface();
+    }
+
+    function salvarDados() {
+      localStorage.setItem(STORAGE_ATUAL, JSON.stringify(estado));
+      localStorage.setItem(STORAGE_HIST, JSON.stringify(historico));
+    }
+
+    function mudarAba(aba) {
+      ['vendas', 'fotos', 'historico'].forEach(nome => {
+        document.getElementById('sec-' + nome).classList.toggle('hidden', nome !== aba);
+        const btn = document.getElementById('tab-' + nome);
+        btn.className = nome === aba
+          ? 'py-2 rounded-lg bg-white text-[#D32F2F] font-bold shadow transition flex items-center justify-center gap-1'
+          : 'py-2 rounded-lg text-white/90 hover:text-white transition flex items-center justify-center gap-1';
+      });
+      if (aba === 'historico') renderizarHistorico();
+    }
+
+    function calcularResumo(listaProdutos) {
+      let totalNota = 0, vendidoComComissao = 0, vendidoSemComissao = 0;
+      listaProdutos.forEach(p => {
+        totalNota += p.qtdEntregue * p.preco;
+        const subVendido = p.qtdVendida * p.preco;
+        if (p.comissao) vendidoComComissao += subVendido;
+        else vendidoSemComissao += subVendido;
+      });
+
+      const totalVendido = vendidoComComissao + vendidoSemComissao;
+      const meta50 = totalNota * 0.5;
+      const atingiuMeta = totalNota > 0 && totalVendido >= (meta50 - 0.009);
+      const percentualComissao = atingiuMeta ? 0.40 : 0.30;
+      const valorComissao = vendidoComComissao * percentualComissao;
+      const valorAPagar = (vendidoComComissao - valorComissao) + vendidoSemComissao;
+
+      return { totalNota, meta50, vendidoComComissao, vendidoSemComissao, totalVendido, atingiuMeta, percentualComissao, valorComissao, valorAPagar };
+    }
+
+    function atualizarInterface() {
+      document.getElementById('contador-historico').textContent = historico.length;
+      const temProdutos = estado.produtos && estado.produtos.length > 0;
+
+      document.getElementById('tela-vazia').classList.toggle('hidden', temProdutos);
+      document.getElementById('conteudo-campanha').classList.toggle('hidden', !temProdutos);
+      document.getElementById('barra-resumo').classList.toggle('hidden', !temProdutos);
+
+      if (!temProdutos) return;
+
+      document.getElementById('info-cliente').textContent = estado.cliente || 'Campanha Atual';
+      const datasTxt = [
+        estado.dataEntrega ? `Entrega: ${estado.dataEntrega}` : '',
+        estado.dataRetorno ? `Retorno: ${estado.dataRetorno}` : ''
+      ].filter(Boolean).join(' • ');
+      document.getElementById('info-datas').textContent = datasTxt || 'Toque em "Editar nota" para informar datas';
+
+      const r = calcularResumo(estado.produtos);
+      const pctBarra = r.meta50 > 0 ? Math.min(100, (r.totalVendido / r.meta50) * 100) : 0;
+      const barra = document.getElementById('barra-progresso');
+      barra.style.width = pctBarra + '%';
+      barra.className = 'h-full transition-all duration-300 ' + (r.atingiuMeta ? 'bg-emerald-500' : 'bg-amber-500');
+
+      const badge = document.getElementById('badge-comissao');
+      if (r.atingiuMeta) {
+        badge.textContent = 'Meta atingida! Comissão: 40%';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800';
+      } else {
+        badge.textContent = 'Comissão atual: 30%';
+        badge.className = 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800';
+      }
+
+      document.getElementById('texto-vendido-meta').textContent = `Vendido: ${formatarMoeda(r.totalVendido)}`;
+      document.getElementById('texto-alvo-meta').textContent = `Meta 50%: ${formatarMoeda(r.meta50)}`;
+      document.getElementById('resumo-bruto').textContent = formatarMoeda(r.totalVendido);
+      document.getElementById('resumo-comissao').textContent = `${formatarMoeda(r.valorComissao)} (${r.atingiuMeta ? '40%' : '30%'})`;
+      document.getElementById('resumo-pagar').textContent = formatarMoeda(r.valorAPagar);
+
+      renderizarLista();
+    }
+
+    function setFiltro(novoFiltro) {
+      filtroAtual = novoFiltro;
+      ['todos', 'com', 'sem', 'vendidos'].forEach(f => {
+        const el = document.getElementById('flt-' + f);
+        el.className = f === novoFiltro
+          ? 'px-3 py-1.5 rounded-full bg-slate-900 text-white shrink-0'
+          : 'px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0';
+      });
+      renderizarLista();
+    }
+
+    function renderizarLista() {
+      const busca = (document.getElementById('campo-busca').value || '').toLowerCase().trim();
+      const container = document.getElementById('lista-produtos');
+      container.innerHTML = '';
+
+      const filtrados = estado.produtos.filter(p => {
+        if (busca && !p.nome.toLowerCase().includes(busca)) return false;
+        if (filtroAtual === 'com' && !p.comissao) return false;
+        if (filtroAtual === 'sem' && p.comissao) return false;
+        if (filtroAtual === 'vendidos' && p.qtdVendida <= 0) return false;
+        return true;
+      });
+
+      if (filtrados.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Nenhum produto encontrado neste filtro.</div>`;
+        return;
+      }
+
+      filtrados.forEach(p => {
+        const card = document.createElement('div');
+        const ativo = p.qtdVendida > 0;
+        card.className = `bg-white rounded-2xl border p-3 flex items-center justify-between gap-2 transition ${ativo ? 'border-red-300 bg-red-50/25 shadow-sm' : 'border-slate-200'}`;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1" onclick="abrirModalProduto('${p.id}')">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-900 leading-snug">${p.nome}</span>
+              ${p.comissao
+                ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200/70">Comissão</span>'
+                : '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">Sem comissão</span>'
+              }
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
+              <span>Unit: <strong class="text-slate-700">${formatarMoeda(p.preco)}</strong></span>
+              <span>•</span>
+              <span>Na sacola: <strong>${p.qtdEntregue}</strong></span>
+              ${ativo ? `<span class="text-[#D32F2F] font-bold">• Vendido: ${formatarMoeda(p.qtdVendida * p.preco)}</span>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="alterarVenda('${p.id}', -1)" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-90 font-black text-base text-slate-700 flex items-center justify-center">−</button>
+            <div class="w-8 text-center">
+              <span class="text-sm font-black ${ativo ? 'text-[#D32F2F]' : 'text-slate-400'}">${p.qtdVendida}</span>
+              <span class="block text-[9px] text-slate-400 -mt-1">de ${p.qtdEntregue}</span>
+            </div>
+            <button onclick="alterarVenda('${p.id}', 1)" class="w-9 h-9 rounded-xl alfattex-red hover:bg-[#B71C1C] active:scale-90 font-black text-base text-white flex items-center justify-center">+</button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function alterarVenda(id, delta) {
+      const item = estado.produtos.find(p => p.id === id);
+      if (!item) return;
+      const novaQtd = item.qtdVendida + delta;
+      if (novaQtd < 0 || novaQtd > item.qtdEntregue) return;
+      item.qtdVendida = novaQtd;
+      salvarDados();
+      atualizarInterface();
+    }
+
+    function iniciarNovaCampanha() {
+      if (estado.produtos && estado.produtos.length > 0) {
+        const ok = confirm('Deseja encerrar a campanha atual (ela ficará salva em "Últimos 3") e iniciar uma nova notinha?');
+        if (!ok) return;
+
+        const r = calcularResumo(estado.produtos);
+        const registro = {
+          id: Date.now().toString(),
+          dataEncerramento: new Date().toLocaleDateString('pt-BR'),
+          cliente: estado.cliente || 'Campanha Encerrada',
+          dataEntrega: estado.dataEntrega,
+          dataRetorno: estado.dataRetorno,
+          resumo: r,
+          produtos: JSON.parse(JSON.stringify(estado.produtos))
+        };
+
+        historico.unshift(registro);
+        if (historico.length > 3) historico = historico.slice(0, 3);
+      }
+
+      estado = { cliente: '', dataEntrega: '', dataRetorno: '', produtos: [] };
+      limparFotos();
+      salvarDados();
+      atualizarInterface();
+      mudarAba('fotos');
+      mostrarToast('Pronto! Tire a foto da nova notinha.');
+    }
+
+    function renderizarHistorico() {
+      const box = document.getElementById('lista-historico');
+      if (!historico.length) {
+        box.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-400">Nenhuma campanha encerrada ainda.</div>`;
+        return;
+      }
+
+      box.innerHTML = '';
+      historico.forEach((h, idx) => {
+        const vendidos = h.produtos.filter(p => p.qtdVendida > 0);
+        const itensHtml = vendidos.length
+          ? vendidos.map(p => `<div class="flex justify-between py-1 text-[11px] text-slate-600"><span>${p.qtdVendida}x ${p.nome}</span><strong>${formatarMoeda(p.qtdVendida * p.preco)}</strong></div>`).join('')
+          : '<p class="text-[11px] text-slate-400 py-1">Nenhum item marcado como vendido.</p>';
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-600">Acerto #${idx + 1} • ${h.dataEncerramento}</span>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">${h.cliente}</h3>
+              <p class="text-[11px] text-slate-500">${h.dataEntrega ? 'Entrega: ' + h.dataEntrega : ''} ${h.dataRetorno ? '• Retorno: ' + h.dataRetorno : ''}</p>
+            </div>
+            <div class="text-right">
+              <span class="block text-[10px] font-bold uppercase text-slate-400">Pago</span>
+              <span class="text-base font-black text-[#D32F2F]">${formatarMoeda(h.resumo.valorAPagar)}</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl text-[11px]">
+            <div>Vendido bruto: <strong>${formatarMoeda(h.resumo.totalVendido)}</strong></div>
+            <div>Comissão (${h.resumo.atingiuMeta ? '40%' : '30%'}): <strong class="text-emerald-700">${formatarMoeda(h.resumo.valorComissao)}</strong></div>
+          </div>
+
+          <details class="text-xs">
+            <summary class="cursor-pointer font-semibold text-[#D32F2F] select-none">Ver peças vendidas (${vendidos.length})</summary>
+            <div class="mt-2 pt-2 border-t border-slate-100 divide-y divide-slate-100">${itensHtml}</div>
+          </details>
+
+          <button onclick="copiarHistoricoWhatsApp('${h.id}')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs">
+            Copiar Resumo deste Acerto
+          </button>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function adicionarFotos(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          fotosSelecionadas.push(e.target.result);
+          atualizarGridFotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      event.target.value = '';
+    }
+
+    function atualizarGridFotos() {
+      const area = document.getElementById('area-preview-fotos');
+      const grid = document.getElementById('grid-fotos');
+      const label = document.getElementById('qtd-fotos-label');
+
+      area.classList.toggle('hidden', fotosSelecionadas.length === 0);
+      label.textContent = `${fotosSelecionadas.length} foto(s) selecionada(s)`;
+      grid.innerHTML = '';
+
+      fotosSelecionadas.forEach((src, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'relative aspect-[3/4] rounded-xl overflow-hidden border border-slate-200 bg-slate-100';
+        wrap.innerHTML = `
+          <img src="${src}" class="w-full h-full object-cover" />
+          <button onclick="removerFoto(${i})" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/80 text-white text-xs font-bold">✕</button>
+        `;
+        grid.appendChild(wrap);
+      });
+    }
+
+    function removerFoto(idx) {
+      fotosSelecionadas.splice(idx, 1);
+      atualizarGridFotos();
+    }
+
+    function limparFotos() {
+      fotosSelecionadas = [];
+      dadosExtraidosIA = null;
+      document.getElementById('resultado-ia-box').classList.add('hidden');
+      atualizarGridFotos();
+    }
+
+    async function processarFotosComIA() {
+      if (!fotosSelecionadas.length) return;
+      if (!GEMINI_API_KEY || GEMINI_API_KEY === 'COLE_SUA_CHAVE_AQUI') {
+        alert('A chave da API do Gemini ainda não foi configurada no código (variável GEMINI_API_KEY). Você ainda pode cadastrar os itens manualmente tocando em "+ Item".');
+        return;
+      }
+
+      const status = document.getElementById('status-leitura');
+      const btn = document.getElementById('btn-processar-fotos');
+      status.classList.remove('hidden');
+      btn.disabled = true;
+      btn.classList.add('opacity-50');
+
+      try {
+        const parts = [{
+          text: `Analise estas fotos de uma notinha de consignação de lingerie da Alfattex.
+As fotos podem ser partes sequenciais da mesma nota. Junte todos os itens SEM DUPLICAR linhas que apareçam repetidas na emenda entre duas fotos.
+Observe as seções impressas: "Produtos com Comissão" (comissao: true) e "Produtos Sem Comissão" (comissao: false).
+Retorne EXCLUSIVAMENTE um JSON válido neste formato exato, sem markdown ou texto extra:
+{
+  "cliente": "nome do cliente se visível ou vazio",
+  "dataEntrega": "DD/MM/AAAA ou vazio",
+  "dataRetorno": "DD/MM/AAAA ou vazio",
+  "produtos": [
+    { "nome": "NOME DO PRODUTO", "qtdEntregue": 5, "preco": 55.60, "comissao": true }
+  ]
+}`
+        }];
+
+        fotosSelecionadas.forEach(dataUrl => {
+          const [meta, base64] = dataUrl.split(',');
+          const mimeType = meta.match(/:(.*?);/)[1] || 'image/jpeg';
+          parts.push({ inlineData: { mimeType, data: base64 } });
+        });
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+
+        const json = await resp.json();
+        if (!resp.ok) throw new Error(json.error?.message || 'Erro ao ler imagens');
+
+        const texto = json.candidates[0].content.parts[0].text;
+        dadosExtraidosIA = JSON.parse(texto);
+
+        const listaBox = document.getElementById('res-ia-lista');
+        listaBox.innerHTML = '';
+        (dadosExtraidosIA.produtos || []).forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'py-1.5 flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <div>
+              <span class="font-bold text-slate-800">${p.qtdEntregue}x ${p.nome}</span>
+              <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded ${p.comissao ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'}">
+                ${p.comissao ? 'Com comissão' : 'Sem comissão'}
+              </span>
+            </div>
+            <strong class="text-slate-900">${formatarMoeda(Number(p.preco))}</strong>
+          `;
+          listaBox.appendChild(row);
+        });
+
+        document.getElementById('res-ia-titulo').textContent = `${(dadosExtraidosIA.produtos || []).length} produtos lidos`;
+        document.getElementById('resultado-ia-box').classList.remove('hidden');
+      } catch (err) {
+        alert('Não foi possível ler a notinha: ' + err.message);
+      } finally {
+        status.classList.add('hidden');
+        btn.disabled = false;
+        btn.classList.remove('opacity-50');
+      }
+    }
+
+    function confirmarImportacaoIA() {
+      if (!dadosExtraidosIA || !dadosExtraidosIA.produtos) return;
+      estado.cliente = dadosExtraidosIA.cliente || estado.cliente;
+      estado.dataEntrega = dadosExtraidosIA.dataEntrega || estado.dataEntrega;
+      estado.dataRetorno = dadosExtraidosIA.dataRetorno || estado.dataRetorno;
+      estado.produtos = dadosExtraidosIA.produtos.map((p, i) => ({
+        id: Date.now() + '_' + i,
+        nome: String(p.nome || '').toUpperCase().trim(),
+        qtdEntregue: Number(p.qtdEntregue) || 1,
+        preco: Number(p.preco) || 0,
+        comissao: Boolean(p.comissao),
+        qtdVendida: 0
+      }));
+
+      salvarDados();
+      atualizarInterface();
+      mudarAba('vendas');
+      mostrarToast('Nota carregada com sucesso!');
+    }
+
+    function editarCabecalho() {
+      const nome = prompt('Nome da revendedora / cliente:', estado.cliente || '');
+      if (nome === null) return;
+      const ent = prompt('Data da entrega (ex: 09/10/2026):', estado.dataEntrega || '');
+      const ret = prompt('Data do retorno (ex: 08/12/2026):', estado.dataRetorno || '');
+      estado.cliente = nome.trim();
+      if (ent !== null) estado.dataEntrega = ent.trim();
+      if (ret !== null) estado.dataRetorno = ret.trim();
+      salvarDados();
+      atualizarInterface();
+    }
+
+    function abrirModalProduto(id = null) {
+      idEditando = id;
+      const modal = document.getElementById('modal-produto');
+      const btnExc = document.getElementById('btn-excluir-prod');
+
+      if (id) {
+        const p = estado.produtos.find(x => x.id === id);
+        document.getElementById('modal-prod-titulo').textContent = 'Editar Produto';
+        document.getElementById('inp-prod-nome').value = p.nome;
+        document.getElementById('inp-prod-qtd').value = p.qtdEntregue;
+        document.getElementById('inp-prod-preco').value = p.preco.toFixed(2).replace('.', ',');
+        document.getElementById('inp-prod-comissao').value = String(p.comissao);
+        btnExc.classList.remove('hidden');
+      } else {
+        document.getElementById('modal-prod-titulo').textContent = 'Adicionar Produto';
+        document.getElementById('inp-prod-nome').value = '';
+        document.getElementById('inp-prod-qtd').value = '1';
+        document.getElementById('inp-prod-preco').value = '';
+        document.getElementById('inp-prod-comissao').value = 'true';
+        btnExc.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalProduto() {
+      document.getElementById('modal-produto').classList.add('hidden');
+    }
+
+    function salvarProdutoModal() {
+      const nome = document.getElementById('inp-prod-nome').value.toUpperCase().trim();
+      const qtd = parseInt(document.getElementById('inp-prod-qtd').value, 10) || 1;
+      const preco = parseFloat(document.getElementById('inp-prod-preco').value.replace(',', '.')) || 0;
+      const comissao = document.getElementById('inp-prod-comissao').value === 'true';
+
+      if (!nome || preco <= 0) {
+        alert('Preencha o nome e um preço válido.');
+        return;
+      }
+
+      if (idEditando) {
+        const p = estado.produtos.find(x => x.id === idEditando);
+        p.nome = nome;
+        p.qtdEntregue = qtd;
+        p.preco = preco;
+        p.comissao = comissao;
+        if (p.qtdVendida > qtd) p.qtdVendida = qtd;
+      } else {
+        estado.produtos.push({ id: Date.now().toString(), nome, qtdEntregue: qtd, preco, comissao, qtdVendida: 0 });
+      }
+
+      salvarDados();
+      fecharModalProduto();
+      atualizarInterface();
+    }
+
+    function excluirProdutoAtual() {
+      if (!idEditando) return;
+      estado.produtos = estado.produtos.filter(p => p.id !== idEditando);
+      salvarDados();
+      fecharModalProduto();
+      atualizarInterface();
+    }
+
+    function montarTextoWhatsApp(dados) {
+      const r = calcularResumo(dados.produtos);
+      const vendidos = dados.produtos.filter(p => p.qtdVendida > 0);
+      const linhasItens = vendidos.map(p =>
+        `• ${p.qtdVendida}x ${p.nome} (${formatarMoeda(p.qtdVendida * p.preco)})${p.comissao ? '' : ' [Sem comissão]'}`
+      ).join('\n');
+
+      return `*ACERTO ALFATTEX LINGERIE*\n` +
+        (dados.cliente ? `Cliente: ${dados.cliente}\n` : '') +
+        (dados.dataRetorno ? `Retorno: ${dados.dataRetorno}\n` : '') +
+        `\n*Peças Vendidas:*\n${linhasItens || 'Nenhuma peça marcada'}\n\n` +
+        `Total da Nota: ${formatarMoeda(r.totalNota)}\n` +
+        `Total Vendido: ${formatarMoeda(r.totalVendido)}\n` +
+        `Comissão (${r.atingiuMeta ? '40%' : '30%'}): -${formatarMoeda(r.valorComissao)}\n` +
+        `*VALOR A PAGAR: ${formatarMoeda(r.valorAPagar)}*`;
+    }
+
+    function copiarResumoWhatsApp() {
+      const texto = montarTextoWhatsApp(estado);
+      navigator.clipboard.writeText(texto).then(() => mostrarToast('Resumo copiado para colar no WhatsApp!'));
+    }
+
+    function copiarHistoricoWhatsApp(id) {
+      const item = historico.find(h => h.id === id);
+      if (!item) return;
+      const texto = montarTextoWhatsApp(item);
+      navigator.clipboard.writeText(texto).then(() => mostrarToast('Resumo do histórico copiado!'));
+    }
+
+    carregarDados();
+  </script>
+</body>
+</html>
